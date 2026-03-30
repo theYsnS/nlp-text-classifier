@@ -1,0 +1,43 @@
+model:
+  name: "distilbert-base-uncased"
+  num_labels: 4
+  dropout: 0.3
+  freeze_base: false
+  freeze_n_layers: 0            # freeze first N transformer layers (0 = none)
+  classifier_hidden_dim: 256
+
+data:
+  train_path: "data/train.csv"
+  val_path: null                # if null, split from train
+  test_path: "data/test.csv"
+  text_column: "text"
+  label_column: "label"
+  max_length: 256
+  val_split: 0.15
+  test_split: 0.15
+
+training:
+  epochs: 10
+  batch_size: 32
+  learning_rate: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.1
+  lr_scheduler: "cosine"       # cosine | linear | constant
+  max_grad_norm: 1.0
+  gradient_accumulation_steps: 1
+  fp16: true
+  early_stopping_patience: 3
+  early_stopping_metric: "val_f1_weighted"
+  seed: 42
+
+mlflow:
+  experiment_name: "text-classification"
+  tracking_uri: "mlruns"
+  run_name: null                # auto-generated if null
+  log_every_n_steps: 50
+
+checkpoint:
+  save_dir: "checkpoints"
+  save_best_only: true
+  monitor: "val_f1_weighted"
+  mode: "max"
